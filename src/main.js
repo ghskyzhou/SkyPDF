@@ -185,18 +185,41 @@ function closeBook() {
   $('#reader').hidden=true
   $('#landing').hidden=false
 }
+function setLoading(job) {
+  pending=job
+  $('#file').disabled=!!job
+  $('#loading').hidden=!job
+  $('#landing').hidden=$('header').hidden=!!active&&!job
+  $('#reader').hidden=!active||!!job
+  if(!job) return
+  notice('')
+  document.body.classList.remove('drag')
+  $('#loadName').textContent=job.name
+  const ring=$('#loadRing')
+  ring.removeAttribute('aria-valuenow')
+  ring.style.removeProperty('--percent')
+  $('#loadPercent').textContent=''
+  let last=-1
+  job.task.onProgress=({loaded,total})=>{
+    if(job!==pending || !(total>0)) return
+    const percent=Math.min(100,Math.floor(loaded/total*100))
+    if(!Number.isFinite(percent)||percent<=last) return
+    last=percent
+    ring.setAttribute('aria-valuenow',percent)
+    ring.style.setProperty('--percent',percent)
+    $('#loadPercent').textContent=percent+'%'
+  }
+}
 $('#exit').onclick=$('#home').onclick=()=>{
   release(pending)
-  pending=null
+  setLoading(null)
   closeBook()
   if(location.protocol==='chrome-extension:' && location.search) history.replaceState(null,'',location.pathname)
   notice('')
 }
 async function openFile(file,source) {
-  if(!file) return
+  if(!file||pending) return
   if(!source && !/\.pdf$/i.test(file.name) && file.type!=='application/pdf') return notice('请选择 PDF 文件')
-  release(pending)
-  notice('正在打开…',true)
   const url=source || URL.createObjectURL(file.type==='application/pdf'?file:file.slice(0,file.size,'application/pdf'))
   const base=new URL('./pdfjs/',document.baseURI).href
   const task=getDocument({
@@ -204,12 +227,13 @@ async function openFile(file,source) {
     cMapUrl:base+'cmaps/',cMapPacked:true,standardFontDataUrl:base+'standard_fonts/',
     wasmUrl:base+'wasm/',iccUrl:base+'iccs/'
   })
-  const job=pending={url,task,name:/\.pdf$/i.test(file.name)?file.name:file.name+'.pdf',pdfUrl:source?null:url}
+  const job={url,task,name:/\.pdf$/i.test(file.name)?file.name:file.name+'.pdf',pdfUrl:source?null:url}
+  setLoading(job)
   task.onPassword=(submit,reason)=>{
     if(job!==pending) return
     const value=prompt(reason===2?'密码错误，请重新输入':'请输入 PDF 密码')
     if(value!==null) submit(value)
-    else {pending=null;release(job);notice('')}
+    else {setLoading(null);release(job);notice('')}
   }
   try {
     const doc=await task.promise
@@ -242,12 +266,12 @@ async function openFile(file,source) {
       outline(items||[],rows)
       return indexOutline(doc,job,rows)
     }).catch(()=>{if(active===job) notice('无法读取目录')})
-    pending=null
+    setLoading(null)
     notice('')
   } catch(error) {
     if(job!==pending) return
     console.error(error)
-    pending=null
+    setLoading(null)
     if(active===job) closeBook()
     else release(job)
     notice('无法打开文件，请检查 PDF 是否完整')
@@ -255,7 +279,11 @@ async function openFile(file,source) {
 }
 $('#drop').onclick=$('#browse').onclick=()=>$('#file').click()
 $('#file').onchange=e=>{openFile(e.target.files[0]);e.target.value=''}
-window.ondragover=e=>{e.preventDefault();document.body.classList.add('drag')}
+window.ondragover=e=>{
+  e.preventDefault()
+  if(pending) e.dataTransfer.dropEffect='none'
+  else document.body.classList.add('drag')
+}
 window.ondragleave=e=>{if(!e.relatedTarget)document.body.classList.remove('drag')}
 window.ondrop=e=>{
   e.preventDefault()
@@ -279,7 +307,7 @@ page.onkeydown=e=>{
 }
 // Chrome treats Ctrl+wheel as browser zoom unless the wheel listener is non-passive.
 window.addEventListener('wheel', e=>{
-  if(!active || !(e.ctrlKey || e.metaKey)) return
+  if(pending || !active || !(e.ctrlKey || e.metaKey)) return
   e.preventDefault()
   if(!e.deltaY || reading.inAtlas || $('dialog[open]')) return
   const origin = $('#stage').contains(e.target) ? [e.clientX,e.clientY] : null
@@ -287,6 +315,10 @@ window.addEventListener('wheel', e=>{
 }, {passive:false})
 
 window.addEventListener('keydown',e=>{
+  if(pending) {
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='o') e.preventDefault()
+    return
+  }
   if(!active || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.defaultPrevented) return
   const key=e.key.toLowerCase()
   if(key==='f' && !$('dialog[open]')) {
@@ -300,7 +332,7 @@ window.addEventListener('keydown',e=>{
 },true)
 
 window.onkeydown=e=>{
-  if($('dialog[open]') || e.altKey || e.defaultPrevented) return
+  if(pending || $('dialog[open]') || e.altKey || e.defaultPrevented) return
   const key=e.key.toLowerCase()
   if(active && search.key(e,key)) {e.preventDefault();return}
   if(active && reading.inAtlas && !(e.ctrlKey||e.metaKey)) {
@@ -359,3 +391,5 @@ if(location.protocol!=='chrome-extension:') {
     openFile({name:path.split('/').pop()},new URL('./library/file?path='+encodeURIComponent(path),location.href).href)
   }
 }
+
+if(!pending) $('#landing').hidden=false

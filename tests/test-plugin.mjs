@@ -1,5 +1,6 @@
 import path from 'node:path'
 import {checkOutput} from './test-output.mjs'
+import {slowPDF} from './loading.mjs'
 import {pathToFileURL} from 'node:url'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {createServer} from 'node:http'
@@ -19,7 +20,9 @@ const browser=await chromium.launchPersistentContext('',{
   channel:'chromium',headless:true,
   args:['--disable-extensions-except='+extension,'--load-extension='+extension]
 })
+const slow=slowPDF(bytes)
 const server=createServer((req,res)=>{
+  if(req.url==='/slow.pdf') return slow.serve(res)
   if(req.url!=='/book?id=1&test=2'){res.writeHead(404);res.end();return}
   res.writeHead(200,{'Content-Type':'application/pdf','Content-Length':bytes.length})
   res.end(bytes)
@@ -36,6 +39,8 @@ try {
   console.log(state)
   assert.equal(state.rules,3)
   let page=await browser.newPage()
+  await page.goto(new URL('/index.html?src:http://127.0.0.1:'+server.address().port+'/slow.pdf',sw.url()).href)
+  await slow.check(page)
   const errors=[]
   page.on('pageerror',e=>{errors.push(e);console.log(e.message)})
   page.on('console',m=>{if(m.type()==='error') console.log(m.text().slice(0,180))})

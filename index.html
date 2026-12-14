@@ -11,7 +11,18 @@
 <button id="home" title="返回首页"><img src="./src/assets/logo.svg" alt="">SkyPDF</button>
 
 </header>
-<main id="landing">
+<main id="landing" hidden>
+<section id="loading" hidden>
+<div id="loadRing" role="progressbar" aria-labelledby="loadTitle">
+<svg viewBox="0 0 120 120" aria-hidden="true">
+<circle cx="60" cy="60" r="54"/>
+<circle id="loadArc" cx="60" cy="60" r="54" pathLength="100"/>
+</svg>
+<span id="loadPercent"></span>
+</div>
+<h1 id="loadTitle">正在加载 PDF</h1>
+<p id="loadName"></p>
+</section>
 <section id="drop">
 <img src="./src/assets/book.svg" alt="" draggable="false">
 <h1>拖放 PDF 文件到这里</h1>

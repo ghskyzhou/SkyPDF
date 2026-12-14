@@ -1,6 +1,7 @@
 import {mkdirSync} from 'node:fs'
 import {chromium} from 'playwright-core'
 import {checkOutput} from './test-output.mjs'
+import {slowPDF} from './loading.mjs'
 import {PDFDocument, PDFName, PDFString} from 'pdf-lib'
 import {preview} from 'vite'
 import assert from 'node:assert/strict'
@@ -25,13 +26,20 @@ for(let i=1;i<=3;i++) {
 }
 const file={name:'Book.pdf',mimeType:'application/pdf',buffer:Buffer.from(await doc.save())}
 const browser=await chromium.launch({channel:'chrome'})
-const server=await preview({preview:{host:'127.0.0.1',port:4198}})
+const slow=slowPDF(file.buffer)
+const server=await preview({preview:{host:'127.0.0.1',port:4198},plugins:[{
+  name:'slow-pdf',enforce:'pre',configurePreviewServer(server){
+    server.middlewares.use((req,res,next)=>req.url==='/library/file?path=slow.pdf'?slow.serve(res):next())
+  }
+}]})
 try{
   const page=await browser.newPage()
   const errors=[]
   page.setDefaultTimeout(6000)
   page.on('pageerror',e=>{console.error(e.message);errors.push(e)})
   page.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,200))})
+  await page.goto(server.resolvedUrls.local[0]+'index.html?book=slow.pdf')
+  await slow.check(page)
   await page.goto(server.resolvedUrls.local[0]+'index.html')
   assert.equal(await page.locator('#theme,#keys').count(),0)
   assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).colorScheme),'dark')
