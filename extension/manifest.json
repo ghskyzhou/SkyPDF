@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "SkyPDF",
+  "version": "1.0.1",
+  "minimum_chrome_version": "128",
+  "description": "用书脊刻度快速翻阅本地和在线 PDF，记住阅读位置、缩放和自定义标签。",
+  "permissions": ["declarativeNetRequestWithHostAccess"],
+  "host_permissions": ["file:///*", "https://*/*", "http://*/*"],
+  "background": {"service_worker":"background.js"},
+  "action": {"default_title":"打开 SkyPDF"},
+  "icons": {"16":"16.png","48":"48.png","128":"128.png"},
+  "web_accessible_resources": [{"resources":["index.html"],"matches":["<all_urls>"]}],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+  }
+}

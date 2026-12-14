@@ -1,0 +1,62 @@
+.bookRail{touch-action:none}
+.bookRail:active{cursor:ns-resize}
+#reader{position:relative}
+#reader nav{z-index:12;background:var(--bg)}
+#modes button{gap:5px}
+#modes svg{width:18px;height:18px;stroke-width:1.7;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+#modes small{font-size:12px}
+#modes button[aria-pressed=true]{color:#ff986b;background:#46332b}
+#reader:is([data-mode=single],[data-mode=spread]) #stage{padding-top:0}
+#reader:is([data-mode=single],[data-mode=spread]) #stage .pdfViewer{min-height:100%;display:grid;align-content:safe center}
+@media(max-width:1050px){#modes small{display:none}}
+@media(max-width:690px){
+  nav{display:flex;justify-content:space-between}
+}
+@media(max-width:480px){
+  #reader nav{height:auto;display:flex;flex-wrap:wrap;padding:2px 5px}
+  .controls{order:3;width:100%}
+  #reader .controls button{display:inline-flex}
+}
+#atlas{position:absolute;inset:0;z-index:18;display:flex;flex-direction:column;background:#181818}
+#atlas>div:first-child{display:flex;gap:12px;align-items:center;padding:8px 22px;border-bottom:1px solid var(--line);background:var(--bg)}
+#atlas output{font-size:13px;color:var(--sub)}
+#dismiss{margin-left:auto;font-size:13px}
+#grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));align-content:start;gap:20px 12px;padding:24px;outline:none}
+#grid button{display:flex;flex-direction:column;min-width:0;padding:6px;color:#ccc;font-size:13px;gap:6px;justify-content:flex-start}
+#grid button div{width:100%;aspect-ratio:1/1.32;display:grid;place-content:center;background:#252525;border-radius:3px;overflow:hidden;grid-template-columns:100%;grid-template-rows:100%}
+#grid canvas{width:100%;height:100%;object-fit:contain}
+#grid span{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#grid .chapter{font-weight:bold;color:var(--ink)}
+#grid .marked{color:#efbf62}
+#grid [aria-current]{outline:2px solid var(--accent);color:var(--accent);background:#382820}
+@media(max-width:580px){
+  #back,#browse,nav span{display:none}
+  nav button{padding:0 3px}
+  #grid{padding:10px;grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+}
+@media(max-width:405px){
+  #minus,#plus{display:none}
+}
+#reader[data-mode=single] #stage .pdfViewer .page{border:0;margin:0 auto}
+#reader[data-mode=spread] .pdfViewer .spread{display:flex;justify-content:safe center;gap:6px;margin:0}
+#reader[data-mode=spread] #stage .spread .page{border:0;margin:0;flex:none}
+.bookRail>small{position:absolute;right:32px;transform:translateY(-50%);pointer-events:none;background:#272727;color:#fff;padding:3px 7px;border-radius:5px;box-shadow:0 1px 5px #0006;font-size:12px}
+
+/* Only the rendered sheet is recolored. Text selection and controls stay native. */
+#reader[data-color=yellow]{--tone:brightness(.82) sepia(.55) saturate(1.12)}
+#reader[data-color=dark]{--tone:invert(1) hue-rotate(180deg) contrast(.82) brightness(.98)}
+#reader :is(.canvasWrapper,.bookPeek div,#grid button div){filter:var(--tone,none)}
+#palette{
+  position:absolute;z-index:16;right:10px;top:36px;display:grid;gap:2px;
+  width:156px;padding:5px;background:var(--paper);border:1px solid var(--line);
+  border-radius:10px;box-shadow:0 8px 24px #0007;
+}
+#palette button{justify-content:start;padding:8px 10px;font-size:14px;gap:10px}
+#palette i{width:18px;height:21px;border-radius:3px;box-shadow:inset 0 0 0 1px #ffffff45}
+#palette [data-color=original] i{background:#fff}
+#palette [data-color=yellow] i{background:#f6e9bf}
+#palette [data-color=dark] i{background:#171717}
+#palette [aria-pressed=true]:after{content:'✓';color:var(--accent);margin-left:auto}
+#colors[aria-expanded=true]{background:var(--line)}
+@media(max-width:480px){#palette{top:61px}}
+

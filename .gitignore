@@ -1,0 +1,14 @@
+node_modules/
+/dist/
+/plugin/
+/public/pdfjs/
+/public/LICENSE-*.txt
+/tmp/
+/output/
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+/*.zip
