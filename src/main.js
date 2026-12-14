@@ -350,3 +350,12 @@ if(location.protocol==='chrome-extension:') {
     } catch { notice('无法识别 PDF 地址，请手动打开文件') }
   }
 }
+
+if(location.protocol!=='chrome-extension:') {
+  const path=new URLSearchParams(location.search).get('book')
+  if(path) {
+    const back=()=>location.assign('./#'+encodeURIComponent(path.split('/').slice(0,-1).join('/')))
+    $('#exit').onclick=$('#home').onclick=back
+    openFile({name:path.split('/').pop()},new URL('./library/file?path='+encodeURIComponent(path),location.href).href)
+  }
+}

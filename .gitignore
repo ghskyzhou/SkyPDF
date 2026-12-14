@@ -12,3 +12,6 @@ Thumbs.db
 .env.*
 !.env.example
 /*.zip
+
+/files/*
+!/files/.gitkeep

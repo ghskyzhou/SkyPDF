@@ -2,7 +2,7 @@ import {cpSync,readFileSync,writeFileSync} from 'node:fs'
 import {build} from 'vite'
 import {createCanvas,loadImage} from '@napi-rs/canvas'
 
-await build({build:{outDir:'plugin'}})
+await build({mode:'extension',build:{outDir:'plugin'}})
 cpSync('extension','plugin',{recursive:true})
 const logo=await loadImage(readFileSync('src/assets/logo.svg'))
 for(const side of [16,48,128]) {

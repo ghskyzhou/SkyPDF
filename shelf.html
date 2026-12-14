@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的书架 · SkyPDF</title>
+<link rel="icon" href="./src/assets/logo.svg">
+</head>
+<body>
+<header><div class="bar">
+<a href="#" class="brand"><i data-lucide="book-open"></i>SkyPDF</a>
+<label class="search"><i data-lucide="search"></i><input id="search" type="search" autocomplete="off" placeholder="搜索文件或文件夹" aria-label="搜索文件或文件夹"><kbd>/</kbd></label>
+<div class="actions" hidden>
+<button id="mkdir" title="新建文件夹"><i data-lucide="folder-plus"></i></button>
+<button id="add"><i data-lucide="upload"></i>导入 PDF</button>
+<button id="logout" title="退出管理" aria-label="退出管理"><i data-lucide="log-out"></i></button>
+<input hidden id="input" type="file" accept=".pdf" multiple>
+</div>
+</div></header>
+<main>
+<nav></nav>
+<div class="heading">
+<h1></h1><span id="total"></span>
+<div class="tools">
+<label title="排序"><i data-lucide="arrow-up-down"></i><select aria-label="排序"><option value="order">自定义排序</option><option value="name">名称排序</option><option value="time">最近修改</option></select></label>
+<div class="switch"><button id="grid" title="网格视图"><i data-lucide="layout-grid"></i></button><button id="list" title="列表视图"><i data-lucide="list"></i></button></div>
+</div>
+</div>
+<section id="folders"></section>
+<section id="books"></section>
+<div id="empty" hidden></div>
+</main>
+<dialog aria-labelledby="edit-title"><form>
+<h2 id="edit-title"></h2>
+<p id="warning" hidden><span></span><strong></strong></p>
+<input required autocomplete="off" aria-label="名称"><select aria-label="移至文件夹"></select>
+<div><button type="button">取消</button><button type="submit">确定</button></div>
+</form></dialog>
+<div id="menu" hidden>
+<button id="rename"><i data-lucide="pencil"></i>重命名</button>
+<button id="move"><i data-lucide="folder-input"></i>移动到</button>
+<button id="delete"><i data-lucide="trash-2"></i><span>删除 PDF</span></button>
+</div>
+<output hidden></output>
+<script type="module" src="./src/shelf.js"></script>
+</body></html>

@@ -32,7 +32,7 @@ try{
   page.setDefaultTimeout(6000)
   page.on('pageerror',e=>{console.error(e.message);errors.push(e)})
   page.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,200))})
-  await page.goto(server.resolvedUrls.local[0])
+  await page.goto(server.resolvedUrls.local[0]+'index.html')
   assert.equal(await page.locator('#theme,#keys').count(),0)
   assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).colorScheme),'dark')
   const open=async()=>{

@@ -4,9 +4,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "start": "node scripts/server.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node tests/test.mjs",
+    "test:shelf": "node tests/test-shelf.mjs",
     "plugin": "node scripts/build-plugin.mjs",
     "test:plugin": "node tests/test-plugin.mjs",
     "test:fonts": "node tests/test-fonts.mjs",

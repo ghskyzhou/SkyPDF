@@ -122,7 +122,7 @@ try {
     await p.locator('#tagEditor input').nth(color).check()
     await p.click('#saveTag')
   }
-  await p.goto(server.resolvedUrls.local[0])
+  await p.goto(server.resolvedUrls.local[0]+'index.html')
   await p.setInputFiles('#file',{name:'Graph Theory.pdf',mimeType:'application/pdf',buffer:Buffer.from(await book.save())})
   await p.waitForSelector('.page[data-loaded=true] canvas')
   await p.click('[data-mode=spread]')

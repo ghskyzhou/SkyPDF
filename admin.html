@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>管理员登录 · SkyPDF</title>
+<link rel="icon" href="/src/assets/logo.svg">
+</head>
+<body class="login">
+<main>
+<a class="brand" href="/"><i data-lucide="book-open"></i>SkyPDF</a>
+<form method="post">
+<h1>管理员登录</h1>
+<label for="key">管理密钥</label>
+<div class="field"><i data-lucide="key-round"></i><input type="password" autocomplete="current-password" id="key" placeholder="输入密钥" required autofocus></div>
+<p role="alert"></p>
+<button type="submit">进入书架<i data-lucide="arrow-right"></i></button>
+</form>
+<a href="/">返回只读书架</a>
+</main>
+<script type="module" src="/src/admin.js"></script>
+</body></html>
