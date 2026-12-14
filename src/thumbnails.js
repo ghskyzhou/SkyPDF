@@ -33,6 +33,17 @@ const MiB=1024*1024
 const pixels=canvas=>canvas.width*canvas.height*4
 const encode=canvas=>new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.9))
 
+// WebKit may not expose idle callbacks. Schedule and cancel with the same API.
+const hasIdle=typeof window.requestIdleCallback==='function' && typeof window.cancelIdleCallback==='function'
+function deferPreview(callback,timeout) {
+  return hasIdle ? window.requestIdleCallback(callback,{timeout}) : setTimeout(callback,Math.min(timeout,32))
+}
+function cancelPreview(id) {
+  if(!id) return
+  if(hasIdle) window.cancelIdleCallback(id)
+  else clearTimeout(id)
+}
+
 export function createThumbnails(viewer,onFeature) {
   // Budget for the target, five neighbors and five reading pages at 800×1200.
   const frames=byteCache(44*MiB,pixels)
@@ -98,7 +109,12 @@ export function createThumbnails(viewer,onFeature) {
         if(!valid()) {bitmap.close();return}
         canvas.width=bitmap.width
         canvas.height=bitmap.height
-        canvas.getContext('bitmaprenderer').transferFromImageBitmap(bitmap)
+        const renderer=canvas.getContext('bitmaprenderer')
+        if(renderer) renderer.transferFromImageBitmap(bitmap)
+        else {
+          canvas.getContext('2d').drawImage(bitmap,0,0)
+          bitmap.close()
+        }
         publish(n,canvas)
         return
       }
@@ -117,7 +133,7 @@ export function createThumbnails(viewer,onFeature) {
         job.task=page.render({canvas,viewport})
         job.task.onContinue=resume=>{
           if(n===target || visible.has(n) || neighbors.includes(n)) resume()
-          else requestIdleCallback(()=>{if(valid()) resume()},{timeout:90})
+          else deferPreview(()=>{if(valid()) resume()},90)
         }
         await job.task.promise
       }
@@ -212,7 +228,7 @@ export function createThumbnails(viewer,onFeature) {
     if(!doc || background || timer || idle || document.hidden) return
     timer=setTimeout(()=>{
       timer=0
-      idle=requestIdleCallback(pump,{timeout:visible.size?30:220})
+      idle=deferPreview(pump,visible.size?30:220)
     },delay)
   }
   viewer.container.addEventListener('scroll',()=>{lastScroll=performance.now()},{passive:true})
@@ -226,7 +242,7 @@ export function createThumbnails(viewer,onFeature) {
     },
     reset(source) {
       clearTimeout(timer)
-      cancelIdleCallback(idle)
+      cancelPreview(idle)
       cancelAnimationFrame(frame)
       timer=idle=frame=0
       for(const job of pending.values()) cancel(job)

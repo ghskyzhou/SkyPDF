@@ -121,9 +121,19 @@ try {
   await page.waitForSelector('#add',{state:'hidden'})
   await page.context().addCookies([cookie])
   assert.equal((await post('mkdir?name=test')).status(),401)
+  // Some iPhone browsers lack both idle callbacks during thumbnail initialization.
+  await page.addInitScript(()=>{
+    delete window.requestIdleCallback
+    delete window.cancelIdleCallback
+  })
   await page.goto(base)
   await page.locator('.book a').first().click()
   await page.waitForSelector('#stage .page canvas')
+  await page.click('#overview')
+  await page.waitForSelector('#grid canvas')
+  await page.click('#grid button')
+  await page.click('#exit')
+  await page.waitForSelector('.book')
   console.log('Shelf tests passed')
 } finally {
   await browser.close()

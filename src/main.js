@@ -238,9 +238,9 @@ async function openFile(file,source) {
   try {
     const doc=await task.promise
     if(job!==pending) return
+    job.doc=doc
     closeBook()
     active=job
-    job.doc=doc
     job.id=doc.fingerprints[0]+':'+doc.numPages
     if(location.protocol==='chrome-extension:' && !source && location.search) history.replaceState(null,'',location.pathname)
     job.key='skypdf:marks:'+doc.fingerprints[0]
@@ -274,7 +274,7 @@ async function openFile(file,source) {
     setLoading(null)
     if(active===job) closeBook()
     else release(job)
-    notice('无法打开文件，请检查 PDF 是否完整')
+    notice(job.doc?'阅读器初始化失败，请刷新后重试':'无法打开文件，请检查 PDF 是否完整')
   }
 }
 $('#drop').onclick=$('#browse').onclick=()=>$('#file').click()
